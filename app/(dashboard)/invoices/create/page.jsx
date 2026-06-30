@@ -209,7 +209,7 @@ export default function InvoiceCreate() {
                 setSubmitMessage("Success: " + data.message);
                 setTimeout(() => {
                     if (status === "sent") {
-                        window.location.href = '/email?type=invoice';
+                        window.location.href = `/email?type=invoice&id=${data.id}`;
                     } else {
                         window.location.href = '/invoices';
                     }

@@ -147,7 +147,26 @@ body {
 
 .invoices-table-wrap {
     width: 100%;
-    overflow-x: auto;
+    flex-grow: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 8px;
+    max-height: 584px;
+}
+
+.invoices-table-wrap::-webkit-scrollbar {
+    width: 9px;
+}
+
+.invoices-table-wrap::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.invoices-table-wrap::-webkit-scrollbar-thumb {
+    background-color: rgba(104, 104, 104, 0.5);
+    border: 3px solid transparent;
+    background-clip: padding-box;
+    border-radius: 9px;
 }
 
 .invoices-table {
@@ -257,7 +276,15 @@ body {
 }
 
 .status-text.pending {
-    color: #FFA600;
+    color: #ff9900;
+}
+
+.status-text.partial {
+    color: #f59e0b;
+}
+
+.status-text.partial-overdue {
+    color: #FF1212;
 }
 
 .status-text.overdue {
@@ -562,6 +589,14 @@ body {
 
 .status-badge.pending {
     color: #FFA600;
+}
+
+.status-badge.partial {
+    color: #f59e0b;
+}
+
+.status-badge.partial-overdue {
+    color: #FF1212;
 }
 
 .status-badge.overdue {

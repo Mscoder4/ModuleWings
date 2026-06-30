@@ -149,12 +149,22 @@ function InvoicesContent() {
     if (activeCode) {
         return (
             <>
-                <link rel="stylesheet" href="/assets/css/invoices.css" />
+                <link rel="stylesheet" href="/assets/css/invoices.css?v=4" />
                 <div className="split-view-container">
                     <div className="split-list">
                         {invoices.map((inv, index) => {
                             const rawStatus = inv.status || 'draft';
-                            const displayStatus = rawStatus === 'unpaid' ? 'pending' : rawStatus;
+                            let displayStatus = rawStatus === 'unpaid' ? 'pending' : rawStatus;
+                            let displayLabel = displayStatus;
+                            if (rawStatus === 'partial') {
+                                const dueDate = new Date(inv.due_date);
+                                const today = new Date();
+                                today.setHours(0, 0, 0, 0);
+                                if (dueDate < today) {
+                                    displayStatus = 'partial-overdue';
+                                    displayLabel = 'partial';
+                                }
+                            }
                             const isActive = inv.invoice_code === activeCode ? 'active' : '';
                             return (
                                 <div 
@@ -173,8 +183,8 @@ function InvoicesContent() {
                                     </div>
                                     <div className="card-footer">
                                         <span className={`status-badge ${displayStatus}`}>
-                                            {displayStatus.charAt(0).toUpperCase() + displayStatus.slice(1)} 
-                                            {(rawStatus === 'paid' || rawStatus === 'pending' || rawStatus === 'overdue') && (
+                                            {displayLabel.charAt(0).toUpperCase() + displayLabel.slice(1)} 
+                                            {(rawStatus === 'paid' || rawStatus === 'pending' || rawStatus === 'overdue' || rawStatus === 'partial') && (
                                                 <img className="mail" src="/assets/icons/mail.svg" alt="Mail" onError={(e) => e.target.style.display='none'} />
                                             )}
                                             {rawStatus === 'draft' && (
@@ -195,7 +205,7 @@ function InvoicesContent() {
                                 {/* Normally edit would use id, using code for now or adapt edit page later */}
                                 <button className="action-btn btn-edit" onClick={() => router.push(`/invoices/edit?code=${activeCode}`)}>Edit</button>
                                 <div className="separator"></div>
-                                <button className="action-btn btn-send"><img src="/assets/icons/send.svg" alt="" onError={(e) => e.target.style.display='none'} /> Send</button>
+                                <button className="action-btn btn-send" onClick={() => router.push(`/email?type=invoice&id=${row.id}`)}><img src="/assets/icons/send.svg" alt="" onError={(e) => e.target.style.display='none'} /> Send</button>
                                 <div className="separator"></div>
                                 <button className="action-btn btn-share"><img src="/assets/icons/share.svg" alt="" onError={(e) => e.target.style.display='none'} /> Share</button>
                                 <button className="action-btn btn-download">Download</button>
@@ -226,7 +236,7 @@ function InvoicesContent() {
 
     return (
         <>
-            <link rel="stylesheet" href="/assets/css/invoices.css" />
+            <link rel="stylesheet" href="/assets/css/invoices.css?v=4" />
             
             <div className="invoice-summary-box">
                 <div className="summary-header">PAYMENT SUMMARY</div>
@@ -285,7 +295,17 @@ function InvoicesContent() {
                         ) : (
                             invoices.map((inv, index) => {
                                 const rawStatus = inv.status || "draft";
-                                const displayStatus = rawStatus === "unpaid" ? "pending" : rawStatus;
+                                let displayStatus = rawStatus === "unpaid" ? "pending" : rawStatus;
+                                let displayLabel = displayStatus;
+                                if (rawStatus === 'partial') {
+                                    const dueDate = new Date(inv.due_date);
+                                    const today = new Date();
+                                    today.setHours(0, 0, 0, 0);
+                                    if (dueDate < today) {
+                                        displayStatus = 'partial-overdue';
+                                        displayLabel = 'partial';
+                                    }
+                                }
                                 const amount = parseFloat(inv.total_amount) || 0;
                                 const advance = parseFloat(inv.advance_received) || 0;
                                 const balance = amount - advance;
@@ -304,7 +324,7 @@ function InvoicesContent() {
                                         <td>{inv.bill_to_name}</td>
                                         <td>
                                             <span className={`status-text ${displayStatus}`}>
-                                                {displayStatus.toUpperCase()}
+                                                {displayLabel.toUpperCase()}
                                             </span>
                                         </td>
                                         <td>{formatDate(inv.due_date || inv.invoice_date)}</td>

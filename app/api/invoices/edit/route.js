@@ -10,7 +10,10 @@ export async function POST(req) {
             return NextResponse.json({error: "Invoice ID is missing"}, {status: 400});
         }
 
-        await query("UPDATE invoices SET user_id = ?, order_id = ?, invoice_code = ?, invoice_sequence = ?, order_code = ?, invoice_date = ?, due_date = ?, bill_to_name = ?, subject = ?, subtotal = ?, status = ?, remark = ?, advance_received = ?, discount = ?, total_amount = ?, tax_amount = ? WHERE id = ?", [user_id,order_id,invoice_code,invoice_sequence,order_code,invoice_date,due_date,bill_to_name,subject,subtotal,status,remark,advance_received,discount,total_amount,0,invoice_id]);
+        const formatted_invoice_date = invoice_date ? (invoice_date.includes('T') ? invoice_date.split('T')[0] : invoice_date) : null;
+        const formatted_due_date = due_date ? (due_date.includes('T') ? due_date.split('T')[0] : due_date) : null;
+
+        await query("UPDATE invoices SET user_id = ?, order_id = ?, invoice_code = ?, invoice_sequence = ?, order_code = ?, invoice_date = ?, due_date = ?, bill_to_name = ?, subject = ?, subtotal = ?, status = ?, remark = ?, advance_received = ?, discount = ?, total_amount = ?, tax_amount = ? WHERE id = ?", [user_id,order_id,invoice_code,invoice_sequence,order_code,formatted_invoice_date,formatted_due_date,bill_to_name,subject,subtotal,status,remark,advance_received,discount,total_amount,0,invoice_id]);
         
         // Delete all existing items
         await query("DELETE FROM invoice_items WHERE invoice_id = ?", [invoice_id]);

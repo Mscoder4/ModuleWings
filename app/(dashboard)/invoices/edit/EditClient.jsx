@@ -258,7 +258,7 @@ export default function EditClient({ invoiceId, invoiceCode: initialInvoiceCode 
                 setSubmitMessage("Success: " + data.message);
                 setTimeout(() => {
                     if (status === "sent") {
-                        window.location.href = '/email?type=invoice';
+                        window.location.href = `/email?type=invoice&id=${invoiceId}`;
                     } else {
                         window.location.href = '/invoices';
                     }

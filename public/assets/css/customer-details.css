@@ -668,7 +668,16 @@ body {
 }
 
 .t-status.pending {
+    background: #FFFBF0;
     color: #FFA600;
+}
+
+.t-status.partial {
+    color: #f59e0b;
+}
+
+.t-status.partial-overdue {
+    color: #FF1212;
 }
 
 .t-status.overdue {

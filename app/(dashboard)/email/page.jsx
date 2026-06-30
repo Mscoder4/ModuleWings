@@ -8,24 +8,68 @@ function EmailPageContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const type = searchParams.get('type') || 'invoice';
+    const id = searchParams.get('id');
     const isReceipt = type === 'receipt';
+    
     const iframeRef = useRef(null);
     const previewBoxRef = useRef(null);
     const customScrollbarRef = useRef(null);
     const [iframeHeight, setIframeHeight] = useState(150);
 
-    const dummyData = {
-        clientName: "Client Name",
-        invoiceAmount: "5000.00",
-        invoiceNo: "CN0001",
-        invoiceDate: "dd mm yyyy",
-        dueDate: "dd mm yyyy",
-        downloadLink: "#"
+    const [loadingData, setLoadingData] = useState(true);
+    const [isSending, setIsSending] = useState(false);
+    const [toast, setToast] = useState({ show: false, message: "", type: "error" });
+    
+    const showToast = (message, type = "error") => {
+        setToast({ show: true, message, type });
+        setTimeout(() => setToast(prev => ({ ...prev, show: false })), 3000);
     };
+    
+    const [mailData, setMailData] = useState({
+        clientName: "Client Name",
+        clientEmail: "",
+        invoiceAmount: "0.00",
+        invoiceNo: "",
+        invoiceDate: "",
+        dueDate: "",
+        downloadLink: "#"
+    });
+
+    const [toEmail, setToEmail] = useState("");
+    const [ccEmail, setCcEmail] = useState("<designerdanish4@gmail.com>");
+    const [subject, setSubject] = useState("");
+    
+    const [toEditable, setToEditable] = useState(false);
+    const [ccEditable, setCcEditable] = useState(false);
+    const toInputRef = useRef(null);
+    const ccInputRef = useRef(null);
+
+    useEffect(() => {
+        if (id) {
+            fetch(`/api/mail/invoice?id=${id}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.data) {
+                        setMailData(data.data);
+                        setToEmail(`${data.data.clientName} <${data.data.clientEmail}>`);
+                        setSubject(isReceipt 
+                            ? "Payment Acknowledgment - Thank You for Your Payment" 
+                            : `Invoice - ${data.data.invoiceNo} from Module Wings`);
+                    }
+                    setLoadingData(false);
+                })
+                .catch(err => {
+                    console.error(err);
+                    setLoadingData(false);
+                });
+        } else {
+            setLoadingData(false);
+        }
+    }, [id, isReceipt]);
 
     const finalHtml = useMemo(() => {
-        return isReceipt ? generateReceiptEmailHtml(dummyData) : generateInvoiceEmailHtml(dummyData);
-    }, [isReceipt]);
+        return isReceipt ? generateReceiptEmailHtml(mailData) : generateInvoiceEmailHtml(mailData);
+    }, [isReceipt, mailData]);
 
     useEffect(() => {
         const adjustHeight = () => {
@@ -51,12 +95,60 @@ function EmailPageContent() {
         return () => clearInterval(interval);
     }, [finalHtml]);
 
+    const handleSend = async () => {
+        if (!toEmail.trim()) {
+            showToast("Please provide a recipient email address.");
+            return;
+        }
+        if (!subject.trim()) {
+            showToast("Please provide an email subject.");
+            return;
+        }
+
+        setIsSending(true);
+        try {
+            // Extract pure email addresses if they contain names (e.g. "Name <email@domain.com>")
+            const extractEmail = (str) => {
+                const match = str.match(/<([^>]+)>/);
+                return match ? match[1] : str;
+            };
+
+            const payload = {
+                to: extractEmail(toEmail),
+                cc: extractEmail(ccEmail),
+                subject: subject,
+                html: finalHtml
+            };
+
+            const res = await fetch("/api/mail/send", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const result = await res.json();
+            
+            if (result.success) {
+                showToast("Email sent successfully!", "success");
+                setTimeout(() => router.back(), 1500);
+            } else {
+                showToast("Failed to send email: " + (result.error || "Unknown error"));
+            }
+        } catch (error) {
+            console.error(error);
+            showToast("Error sending email.");
+        } finally {
+            setIsSending(false);
+        }
+    };
+
+    if (loadingData) return <div style={{padding: '50px'}}>Loading invoice data...</div>;
+
     return (
         <div className="email-page-wrapper">
             <link rel="stylesheet" href="/assets/css/email.css" />
             
             <div className="email-main-box">
-                <div className="email-title">Email to Customer Name</div>
+                <div className="email-title">Email to {mailData.clientName}</div>
                 
                 <div className="email-form">
                     <div className="email-row email-row-exact">
@@ -68,21 +160,29 @@ function EmailPageContent() {
                     <div className="email-row email-row-exact">
                         <div className="email-label">Send to</div>
                         <div className="email-input-wrapper">
-                            <input type="text" className="email-input" defaultValue="Client Name <client.name@gmail.com>" readOnly />
-                            <button className="email-change-btn">Change</button>
+                            <input type="text" className="email-input" value={toEmail} onChange={(e) => setToEmail(e.target.value)} readOnly={!toEditable} ref={toInputRef} />
+                            {!toEditable ? (
+                                <button className="email-change-btn" onClick={() => { setToEditable(true); setTimeout(() => toInputRef.current?.focus(), 0); }}>Change</button>
+                            ) : (
+                                <button className="email-change-btn" onClick={() => setToEditable(false)}>Done</button>
+                            )}
                         </div>
                     </div>
                     <div className="email-row email-row-exact">
                         <div className="email-label">Cc</div>
                         <div className="email-input-wrapper">
-                            <input type="text" className="email-input" defaultValue="<designerdanish4@gmail.com>" />
-                            <button className="email-change-btn">Change</button>
+                            <input type="text" className="email-input" value={ccEmail} onChange={(e) => setCcEmail(e.target.value)} readOnly={!ccEditable} ref={ccInputRef} />
+                            {!ccEditable ? (
+                                <button className="email-change-btn" onClick={() => { setCcEditable(true); setTimeout(() => ccInputRef.current?.focus(), 0); }}>Change</button>
+                            ) : (
+                                <button className="email-change-btn" onClick={() => setCcEditable(false)}>Done</button>
+                            )}
                         </div>
                     </div>
                     <div className="email-row email-row-exact">
                         <div className="email-label">Subject</div>
                         <div className="email-input-wrapper">
-                            <input type="text" className="email-input" defaultValue={isReceipt ? "Payment Acknowledgment - Thank You for Your Payment" : "Invoice - CN0001 from Module Wings"} />
+                            <input type="text" className="email-input" value={subject} onChange={(e) => setSubject(e.target.value)} />
                         </div>
                     </div>
                 </div>
@@ -119,9 +219,17 @@ function EmailPageContent() {
             </div>
 
             <div className="email-actions">
-                <button className="email-save-btn" onClick={() => router.back()}>Save</button>
-                <button className="email-cancel-btn" onClick={() => router.back()}>Cancel</button>
+                <button className="email-save-btn" onClick={handleSend} disabled={isSending}>
+                    {isSending ? "Sending..." : "Send"}
+                </button>
+                <button className="email-cancel-btn" onClick={() => router.back()} disabled={isSending}>Cancel</button>
             </div>
+            
+            {toast.show && (
+                <div className={`toast-notification ${toast.type}`}>
+                    {toast.message}
+                </div>
+            )}
         </div>
     );
 }

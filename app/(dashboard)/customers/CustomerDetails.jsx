@@ -188,6 +188,15 @@ export default function CustomerDetails({ customerId }) {
                                         <div className="transactions-list">
                                             {invoices.map(inv => {
                                                 const rawStatus = (inv.status || 'draft').toLowerCase();
+                                                let displayClass = rawStatus;
+                                                if (rawStatus === 'partial') {
+                                                    const dueDate = new Date(inv.due_date);
+                                                    const today = new Date();
+                                                    today.setHours(0, 0, 0, 0);
+                                                    if (dueDate < today) {
+                                                        displayClass = 'partial-overdue';
+                                                    }
+                                                }
                                                 return (
                                                     <div key={inv.id} className="t-card">
                                                         <div className="t-top">
@@ -198,7 +207,7 @@ export default function CustomerDetails({ customerId }) {
                                                             {new Date(inv.invoice_date).toLocaleDateString('en-GB').replace(/\//g, '-')} • {inv.order_code || 'AB001'}
                                                         </div>
                                                         <div className="t-bot">
-                                                            <div className={`t-status ${rawStatus}`}>
+                                                            <div className={`t-status ${displayClass}`}>
                                                                 {inv.status ? inv.status.charAt(0).toUpperCase() + inv.status.slice(1) : 'Draft'}
                                                                 <img src={rawStatus === 'draft' ? "/assets/icons/mail-grey.svg" : "/assets/icons/mail.svg"} alt="mail" />
                                                             </div>

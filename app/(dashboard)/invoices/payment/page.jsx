@@ -19,12 +19,19 @@ export default function RecordPaymentPage() {
 
     // Form states
     const [paymentNo, setPaymentNo] = useState("");
+    const [amountReceived, setAmountReceived] = useState("");
     const [bankCharges, setBankCharges] = useState("");
     const [paymentDate, setPaymentDate] = useState("");
     const [paymentMode, setPaymentMode] = useState("Cash");
     const [paymentReceivedOn, setPaymentReceivedOn] = useState("");
     const [notes, setNotes] = useState("");
     const [sendThankYou, setSendThankYou] = useState(false);
+    const [toast, setToast] = useState({ show: false, message: "", type: "error" });
+    
+    const showToast = (message, type = "error") => {
+        setToast({ show: true, message, type });
+        setTimeout(() => setToast(prev => ({ ...prev, show: false })), 3000);
+    };
 
     const previewContainerRef = useRef(null);
     const [previewScale, setPreviewScale] = useState(1);
@@ -97,8 +104,11 @@ export default function RecordPaymentPage() {
 
                         // Default date to today
                         const today = new Date().toISOString().split('T')[0];
-                        setPaymentDate(today);
+                        setPaymentDate(inv.due_date ? inv.due_date.split('T')[0] : today);
                         setPaymentReceivedOn(today);
+                        
+                        const rem = (parseFloat(inv.total_amount) || 0) - (parseFloat(inv.advance_received) || 0);
+                        setAmountReceived(rem > 0 ? rem : 0);
                     }
                 }
             } catch (err) {
@@ -253,7 +263,7 @@ export default function RecordPaymentPage() {
                             <div className="form-group-wrapper">
                                 <div className="form-group">
                                     <label className="required-label">Amount Received (INR)<span>*</span></label>
-                                    <input type="text" className="form-control" value={invoiceData?.total_amount || ""} readOnly placeholder="Amount (Auto Fill)" />
+                                    <input type="number" className="form-control" value={amountReceived} onChange={(e) => setAmountReceived(e.target.value)} placeholder="Amount" />
                                 </div>
                                 <div className="form-group">
                                     <label>Bank Charges (if any)</label>
@@ -265,7 +275,7 @@ export default function RecordPaymentPage() {
                             <div className="form-group-wrapper">
                                 <div className="form-group">
                                     <label className="required-label">Payment Date<span>*</span></label>
-                                    <input type="date" className="form-control" value={paymentDate} onChange={(e) => setPaymentDate(e.target.value)} />
+                                    <input type="date" className="form-control" value={paymentDate} readOnly />
                                 </div>
                                 <div className="form-group">
                                     <label>Payment Mode</label>
@@ -301,8 +311,93 @@ export default function RecordPaymentPage() {
                     </div>
 
                     <div className="form-actions">
-                        <button type="button" className="btn btn-draft">Save as Draft</button>
-                        <button type="submit" className="btn btn-save" onClick={(e) => { e.preventDefault(); router.push('/email?type=receipt'); }}>Save</button>
+                        <button type="button" className="btn btn-draft" onClick={(e) => {
+                            e.preventDefault();
+                            if (!notes.trim()) {
+                                showToast("Please enter a note before saving.");
+                                return;
+                            }
+                            const val = parseFloat(amountReceived) || 0;
+                            const rem = (parseFloat(invoiceData.total_amount) || 0) - (parseFloat(invoiceData.advance_received) || 0);
+                            
+                            if (val <= 0) {
+                                showToast("Please enter a valid amount greater than 0.");
+                                return;
+                            }
+                            if (val > rem) {
+                                showToast(`Amount cannot exceed remaining balance of ₹${rem.toFixed(2)}.`);
+                                return;
+                            }
+                            
+                            const newAdvance = (parseFloat(invoiceData.advance_received) || 0) + val;
+                            const newStatus = (newAdvance >= invoiceData.total_amount) ? "paid" : "partial";
+                            
+                            const payload = {
+                                ...invoiceData,
+                                invoice_id: invoiceData.id,
+                                advance_received: newAdvance,
+                                status: newStatus,
+                                invoice_items: invoiceData.items
+                            };
+
+                            fetch('/api/invoices/edit', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            }).then(res => res.json()).then(data => {
+                                if (data.error) {
+                                    showToast("Error: " + data.error);
+                                } else {
+                                    router.push(`/invoices?code=${invoiceData?.invoice_code || ''}`);
+                                }
+                            }).catch(() => {
+                                showToast("Failed to connect to server.");
+                            });
+                        }}>Save as Draft</button>
+                        
+                        <button type="submit" className="btn btn-save" onClick={(e) => { 
+                            e.preventDefault(); 
+                            if (!notes.trim()) {
+                                showToast("Please enter a note before saving.");
+                                return;
+                            }
+                            const val = parseFloat(amountReceived) || 0;
+                            const rem = (parseFloat(invoiceData.total_amount) || 0) - (parseFloat(invoiceData.advance_received) || 0);
+                            
+                            if (val <= 0) {
+                                showToast("Please enter a valid amount greater than 0.");
+                                return;
+                            }
+                            if (val > rem) {
+                                showToast(`Amount cannot exceed remaining balance of ₹${rem.toFixed(2)}.`);
+                                return;
+                            }
+                            
+                            const newAdvance = (parseFloat(invoiceData.advance_received) || 0) + val;
+                            const newStatus = (newAdvance >= invoiceData.total_amount) ? "paid" : "partial";
+                            
+                            const payload = {
+                                ...invoiceData,
+                                invoice_id: invoiceData.id,
+                                advance_received: newAdvance,
+                                status: newStatus,
+                                invoice_items: invoiceData.items
+                            };
+
+                            fetch('/api/invoices/edit', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(payload)
+                            }).then(res => res.json()).then(data => {
+                                if (data.error) {
+                                    showToast("Error: " + data.error);
+                                } else {
+                                    router.push(`/email?type=receipt&id=${invoiceData?.id || ''}`);
+                                }
+                            }).catch(() => {
+                                showToast("Failed to connect to server.");
+                            });
+                        }}>Save</button>
                         <button type="button" className="btn btn-cancel" onClick={() => router.back()}>Cancel</button>
                     </div>
                 </div>
@@ -329,6 +424,12 @@ export default function RecordPaymentPage() {
                     </div>
                 </div>
             </div>
+            
+            {toast.show && (
+                <div className={`toast-notification ${toast.type}`}>
+                    {toast.message}
+                </div>
+            )}
         </>
     );
 }

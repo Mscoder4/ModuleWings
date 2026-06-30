@@ -74,7 +74,7 @@ export default function CustomersPage() {
     return (
         <>
             <link rel="stylesheet" href="/assets/css/customers.css" />
-            {view === 'details' && <link rel="stylesheet" href="/assets/css/customer-details.css" />}
+            {view === 'details' && <link rel="stylesheet" href="/assets/css/customer-details.css?v=2" />}
             <div className="split-view-container">
                 <div className="split-list">
                     <div className="list-header">
