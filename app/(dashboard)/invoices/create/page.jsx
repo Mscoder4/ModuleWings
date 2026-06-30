@@ -207,8 +207,13 @@ export default function InvoiceCreate() {
             
             if (res.ok) {
                 setSubmitMessage("Success: " + data.message);
-                // Optionally redirect to /invoices after a short delay
-                setTimeout(() => window.location.href = '/invoices', 2000);
+                setTimeout(() => {
+                    if (status === "sent") {
+                        window.location.href = '/email?type=invoice';
+                    } else {
+                        window.location.href = '/invoices';
+                    }
+                }, 2000);
             } else {
                 setSubmitMessage("Error: " + (data.error || "Failed to create invoice"));
             }

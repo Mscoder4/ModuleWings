@@ -1,0 +1,187 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #E9EDF6;
+    overflow-y: auto !important;
+}
+
+#main-content {
+    margin-left: 300px;
+    /* 270px sidebar + 30px gap */
+}
+
+/* Email Page Styles */
+.email-page-wrapper {
+    padding-top: 132px;
+    /* 112px top nav bottom + 20px gap */
+    padding-bottom: 50px;
+}
+
+.email-main-box {
+    width: 1120px;
+    height: 870px;
+    border-radius: 30px;
+    border: 1px solid #ffffff;
+    background: rgba(255, 255, 255, 0.5);
+    position: relative;
+    box-sizing: border-box;
+}
+
+.email-title {
+    font-family: 'Satoshi-Medium', sans-serif;
+    font-size: 35px;
+    color: #000;
+    margin-top: 37px;
+    margin-left: 30px;
+}
+
+.email-form {
+    margin-top: 45px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.email-row {
+    display: flex;
+    align-items: center;
+    padding-left: 30px;
+}
+
+.email-label {
+    font-family: 'Satoshi-Medium', sans-serif;
+    font-size: 15px;
+    color: #000;
+    width: 70px;
+    /* Provides consistent spacing */
+    display: flex;
+    align-items: center;
+}
+
+.email-input-wrapper {
+    width: 945px;
+    height: 38px;
+    position: relative;
+    margin-left: 75px;
+    /* Together with label width this creates ~100px gap visually or exact if label is shorter */
+}
+
+
+.email-input {
+    width: 915px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid #ffffff;
+    background: rgba(255, 255, 255, 0.5);
+    font-family: 'Satoshi-Regular', sans-serif;
+    font-size: 13px;
+    color: #000;
+    padding-left: 20px;
+    padding-right: 70px;
+    /* Space for change button */
+    box-sizing: border-box;
+    outline: none;
+}
+
+.email-change-btn {
+    position: absolute;
+    right: 45px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: 'Satoshi-Regular', sans-serif;
+    font-size: 13px;
+    color: #1231FF;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+}
+
+.email-preview-box {
+    width: 1080px;
+    height: 480px;
+    border-radius: 23px;
+    border: 1px solid #ffffff;
+    background: rgba(255, 255, 255, 0.2);
+    position: absolute;
+    bottom: 15px;
+    left: 15px;
+    right: 25px;
+    /* Math: 1120 - 1080 - 15 = 25 */
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -ms-overflow-style: none; /* Hide for IE/Edge */
+    scrollbar-width: none; /* Hide for Firefox */
+}
+
+/* Hide webkit scrollbar for preview box */
+.email-preview-box::-webkit-scrollbar {
+    display: none;
+}
+
+/* Custom external scrollbar */
+.custom-scrollbar {
+    position: absolute;
+    bottom: 15px;
+    left: 1095px;
+    width: 15px;
+    height: 480px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    pointer-events: auto;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-button {
+    display: none;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background-color: rgba(104, 104, 104, 0.5);
+    border-radius: 20px;
+}
+
+/* Save / Cancel buttons */
+.email-actions {
+    margin-top: 24px;
+    display: flex;
+    gap: 15px;
+    padding-left: 30px;
+    /* match container alignment */
+}
+
+.email-save-btn {
+    width: 68px;
+    height: 38px;
+    border-radius: 10px;
+    background: #1231FF;
+    color: #fff;
+    border: none;
+    font-family: 'Satoshi-Medium', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.email-cancel-btn {
+    width: 81px;
+    height: 38px;
+    border-radius: 10px;
+    background: transparent;
+    color: #000;
+    border: 1px solid #000;
+    font-family: 'Satoshi-Medium', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+}

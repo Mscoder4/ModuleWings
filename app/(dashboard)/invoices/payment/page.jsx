@@ -302,7 +302,7 @@ export default function RecordPaymentPage() {
 
                     <div className="form-actions">
                         <button type="button" className="btn btn-draft">Save as Draft</button>
-                        <button type="submit" className="btn btn-save" onClick={(e) => e.preventDefault()}>Save</button>
+                        <button type="submit" className="btn btn-save" onClick={(e) => { e.preventDefault(); router.push('/email?type=receipt'); }}>Save</button>
                         <button type="button" className="btn btn-cancel" onClick={() => router.back()}>Cancel</button>
                     </div>
                 </div>
