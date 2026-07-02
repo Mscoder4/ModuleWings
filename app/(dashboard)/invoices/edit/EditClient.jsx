@@ -199,9 +199,12 @@ export default function EditClient({ invoiceId, invoiceCode: initialInvoiceCode 
     if (discountPercent > 100) discountPercent = 100;
     const discountVal = discountPercent > 0 ? (subtotal * discountPercent / 100) : 0;
     const advVal = parseFloat(advance) || 0;
-    const total = subtotal - advVal - discountVal;
-
-    // Handle Form Submit
+    
+    // totalAmount is the invoice value before payments (Subtotal - Discount)
+    const totalAmount = subtotal - discountVal;
+    
+    // finalBalance is what is shown on the PDF (TotalAmount - Advance)
+    const finalBalance = totalAmount - advVal;
     const handleSubmit = async (e, status) => {
         e.preventDefault();
         
@@ -242,7 +245,7 @@ export default function EditClient({ invoiceId, invoiceCode: initialInvoiceCode 
             remark: remark || "for trusting our services. Looking forward to working again.",
             advance_received: advVal,
             discount: discountPercent,
-            total_amount: total,
+            total_amount: totalAmount,
             invoice_items: invoice_items
         };
 
@@ -342,9 +345,9 @@ export default function EditClient({ invoiceId, invoiceCode: initialInvoiceCode 
             '{{SUBJECT}}': subj,
             '{{ITEMS_BODY}}': itemsHtml,
             '{{SUBTOTAL}}': formatMoney(subtotal),
-            '{{TOTAL}}': formatMoney(total),
+            '{{TOTAL}}': formatMoney(finalBalance),
             '{{DUE_DATE}}': dueDateFormatted,
-            '{{TOTAL_DUE}}': "₹&nbsp;" + Math.round(total).toLocaleString('en-IN'),
+            '{{TOTAL_DUE}}': "₹&nbsp;" + Math.round(finalBalance).toLocaleString('en-IN'),
             '{{LOGO_SRC}}': baseUrl + '/assets/images/6.png',
             '{{SIGN_SRC}}': baseUrl + '/assets/images/danishsig.svg',
             '{{ADVANCE_ROW}}': advVal > 0 ? `<tr><td class="lbl">- Advance</td><td class="val">₹&nbsp;${formatMoney(advVal)}</td></tr>` : '',
@@ -366,7 +369,7 @@ export default function EditClient({ invoiceId, invoiceCode: initialInvoiceCode 
         html = html.replace('height: 297mm;', 'height: 1123px;');
 
         setPreviewHtml(html);
-    }, [templateHtml, customerSearchText, invoiceDate, dueDate, subject, invoiceCode, rows, advance, discount, selectedOrder, subtotal, total, advVal, discountVal]);
+    }, [templateHtml, customerSearchText, invoiceDate, dueDate, subject, invoiceCode, rows, advance, discount, selectedOrder, subtotal, finalBalance, advVal, discountVal]);
 
 
     return (
@@ -648,7 +651,7 @@ export default function EditClient({ invoiceId, invoiceCode: initialInvoiceCode 
                                     <div className="total-separator"></div>
                                     <div className="total-row main-total">
                                         <span>Total</span>
-                                        <span>₹ {formatMoney(total)}</span>
+                                        <span>₹ {formatMoney(finalBalance)}</span>
                                     </div>
                                 </div>
                             </div>

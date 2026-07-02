@@ -53,7 +53,7 @@ function InvoicesContent() {
         data.forEach((inv) => {
             const amount = parseFloat(inv.total_amount) || 0;
             const advance = parseFloat(inv.advance_received) || 0;
-            const balance = amount - advance;
+            const balance = Math.max(0, amount - advance);
             const status = inv.status || "draft";
             
             const dueDate = new Date(inv.due_date);
@@ -205,10 +205,24 @@ function InvoicesContent() {
                                 {/* Normally edit would use id, using code for now or adapt edit page later */}
                                 <button className="action-btn btn-edit" onClick={() => router.push(`/invoices/edit?code=${activeCode}`)}>Edit</button>
                                 <div className="separator"></div>
-                                <button className="action-btn btn-send" onClick={() => router.push(`/email?type=invoice&id=${row.id}`)}><img src="/assets/icons/send.svg" alt="" onError={(e) => e.target.style.display='none'} /> Send</button>
+                                <button className="action-btn btn-send" onClick={() => {
+                                    const activeInv = invoices.find(inv => inv.invoice_code === activeCode);
+                                    if (activeInv) {
+                                        router.push(`/email?type=invoice&id=${activeInv.id}`);
+                                    } else if (invoices.length > 0) {
+                                        router.push(`/email?type=invoice&id=${invoices[0].id}`);
+                                    }
+                                }}><img src="/assets/icons/send.svg" alt="" onError={(e) => e.target.style.display='none'} /> Send</button>
                                 <div className="separator"></div>
                                 <button className="action-btn btn-share"><img src="/assets/icons/share.svg" alt="" onError={(e) => e.target.style.display='none'} /> Share</button>
-                                <button className="action-btn btn-download">Download</button>
+                                <button className="action-btn btn-download" onClick={() => {
+                                    const activeInv = invoices.find(inv => inv.invoice_code === activeCode);
+                                    if (activeInv) {
+                                        window.open(`/api/invoices/view?id=${activeInv.id}&downloadPdf=true`, '_blank');
+                                    } else if (invoices.length > 0) {
+                                        window.open(`/api/invoices/view?id=${invoices[0].id}&downloadPdf=true`, '_blank');
+                                    }
+                                }}>Download</button>
                             </div>
                             <button className="action-btn btn-record" onClick={() => {
                                 const activeInv = invoices.find(inv => inv.invoice_code === activeCode);
@@ -222,8 +236,31 @@ function InvoicesContent() {
                         <div className="split-preview-wrap" id="previewWrap">
                             <div className="preview-scale-wrapper" id="previewScaleWrapper">
                                 <div className="preview-design-wrapper">
-                                    <div className="preview-inner-container">
-                                        <iframe src={`/invoice_preview?code=${activeCode}`} id="preview-iframe"></iframe>
+                                    <div className="preview-inner-container" id="preview-inner">
+                                        <iframe 
+                                            src={`/invoice_preview?code=${activeCode}`} 
+                                            id="preview-iframe"
+                                            scrolling="no"
+                                            onLoad={(e) => {
+                                                try {
+                                                    const iframe = e.target;
+                                                    const doc = iframe.contentWindow.document;
+                                                    // Give it a tiny delay to ensure rendering is complete
+                                                    setTimeout(() => {
+                                                        const height = doc.body.scrollHeight;
+                                                        iframe.style.height = height + 'px';
+                                                        
+                                                        // Update the container height (scale is 1.23646)
+                                                        const innerContainer = document.getElementById('preview-inner');
+                                                        if (innerContainer) {
+                                                            innerContainer.style.height = (height * 1.23646) + 'px';
+                                                        }
+                                                    }, 100);
+                                                } catch (err) {
+                                                    console.error("Could not resize iframe", err);
+                                                }
+                                            }}
+                                        ></iframe>
                                     </div>
                                 </div>
                             </div>
@@ -308,7 +345,7 @@ function InvoicesContent() {
                                 }
                                 const amount = parseFloat(inv.total_amount) || 0;
                                 const advance = parseFloat(inv.advance_received) || 0;
-                                const balance = amount - advance;
+                                const balance = Math.max(0, amount - advance);
 
                                 return (
                                     <tr 

@@ -41,7 +41,6 @@
         }
 
         @page {
-            size: A4;
             margin: 0;
         }
 
@@ -54,8 +53,9 @@
         html,
         body {
             width: 210mm;
-            height: 297mm;
-            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
         }
 
         body {
@@ -63,20 +63,20 @@
             font-size: 11px;
             line-height: 1.5;
             color: #1b2130;
-            background-color: #E9EDF6;
-            display: flex;
-            flex-direction: column;
+            background-color: #ffffff;
+            display: block;
         }
 
         /* ─────────────────────────────────────────
-           MAIN CONTENT AREA  (flex:1 → grows to fill)
+           MAIN CONTENT AREA
            82px left/right padding to match Figma
+           min-height: 773px ensures the footer is pushed exactly to the bottom of an A4 page (1123px - 350px footer).
         ───────────────────────────────────────── */
         .invoice-main {
-            flex: 1;
+            min-height: 773px;
+            box-sizing: border-box;
             padding: 82px 82px 24px 82px;
             background: #E9EDF6;
-            overflow: hidden;
         }
 
         /* ── Header: logo left, INVOICE right ── */
@@ -205,6 +205,11 @@
             border-bottom: 1px solid #eaedf4;
         }
 
+        .items-table tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+
         .items-table tbody tr:first-child td {
             padding-top: 30px;
         }
@@ -241,11 +246,13 @@
             font-family: 'Satoshi-medium', sans-serif;
             width: 100%;
             border-collapse: collapse;
-            margin-top: 10px;
+            margin-top: 30px; 
             margin-left: auto;
             background-color: rgba(18, 49, 255, 0.05);
             /* #1231ff at 5% opacity */
             border-radius: 10px;
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
 
         .totals-table td {
@@ -302,6 +309,8 @@
             flex-direction: column;
             justify-content: center;
             gap: 20px;
+            page-break-inside: avoid;
+            break-inside: avoid;
         }
 
         /* Labels row */

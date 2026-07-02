@@ -110,5 +110,15 @@ export default function PreviewClient({ invoiceId }) {
         return <div style={{ padding: "20px" }}>Loading preview...</div>;
     }
 
-    return <div dangerouslySetInnerHTML={{ __html: htmlContent }} />;
+    const styledHtmlContent = `
+        <style>
+            ::-webkit-scrollbar { width: 6px; }
+            ::-webkit-scrollbar-track { background: transparent; }
+            ::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.15); border-radius: 10px; }
+            ::-webkit-scrollbar-thumb:hover { background: rgba(0,0,0,0.25); }
+        </style>
+        ${htmlContent}
+    `;
+
+    return <div style={{ display: 'flex', flexDirection: 'column', minHeight: '1123px', width: '100%', backgroundColor: '#ffffff', overflowX: 'hidden' }} dangerouslySetInnerHTML={{ __html: styledHtmlContent }} />;
 }

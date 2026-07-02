@@ -6,6 +6,10 @@ export async function proxy(req) {
     const secret = new TextEncoder().encode(process.env.JWT_SECRET);
     const {pathname} = req.nextUrl;
     
+    if(pathname.includes("/api/invoices/view")){
+        return NextResponse.next();
+    }
+    
     if(pathname.includes("/api") && !pathname.includes("/api/login")){
         let token = req.headers.get("Authorization");
         token = token?.split(" ")[1];

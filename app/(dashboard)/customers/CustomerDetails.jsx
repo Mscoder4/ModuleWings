@@ -8,13 +8,7 @@ export default function CustomerDetails({ customerId }) {
     const [activeTab, setActiveTab] = useState('overview');
     const [invoices, setInvoices] = useState([]);
 
-    const staticMails = [
-        { id: 1, to: "abc@gmail.com", subject: "Invoice Notification - Invoice - NR0001 from Module Wings", date: "01-02-2026 08:44 PM" },
-        { id: 2, to: "abc@gmail.com", subject: "Payment Acknowledgment - Thank You for Your Payment to Module Wings", date: "01-02-2026 08:44 PM" },
-        { id: 3, to: "abc@gmail.com", subject: "Invoice Notification - Invoice - NR0001 from Module Wings", date: "01-02-2026 08:44 PM" },
-        { id: 4, to: "abc@gmail.com", subject: "Payment Acknowledgment - Thank You for Your Payment to Module Wings", date: "01-02-2026 08:44 PM" },
-        { id: 5, to: "abc@gmail.com", subject: "Invoice Notification - Invoice - NR0002 from Module Wings", date: "01-02-2026 08:44 PM" },
-    ];
+    const [mails, setMails] = useState([]);
 
     useEffect(() => {
         if (!customerId) return;
@@ -22,9 +16,10 @@ export default function CustomerDetails({ customerId }) {
         const fetchData = async () => {
             setLoading(true);
             try {
-                const [statsRes, invoicesRes] = await Promise.all([
+                const [statsRes, invoicesRes, mailsRes] = await Promise.all([
                     fetch(`/api/customers/${customerId}/stats`),
-                    fetch(`/api/customers/${customerId}/invoices`)
+                    fetch(`/api/customers/${customerId}/invoices`),
+                    fetch(`/api/mail/log?user_id=${customerId}`)
                 ]);
                 
                 if (statsRes.ok) {
@@ -32,6 +27,12 @@ export default function CustomerDetails({ customerId }) {
                 }
                 if (invoicesRes.ok) {
                     setInvoices(await invoicesRes.json());
+                }
+                if (mailsRes.ok) {
+                    const mailsData = await mailsRes.json();
+                    if (mailsData.success) {
+                        setMails(mailsData.logs);
+                    }
                 }
             } catch (err) {
                 console.error("Error fetching data:", err);
@@ -233,13 +234,18 @@ export default function CustomerDetails({ customerId }) {
                             {/* Mails Tab */}
                             <div className="tab-pane mails-pane">
                                 <div className="mails-list">
-                                    {staticMails.map(mail => (
-                                        <div key={mail.id} className="m-card">
-                                            <div className="m-to">To {mail.to}</div>
-                                            <div className="m-subject">{mail.subject}</div>
-                                            <div className="m-date">{mail.date}</div>
-                                        </div>
-                                    ))}
+                                    {mails.map(mail => {
+                                        const d = new Date(mail.sent_at);
+                                        const formattedDate = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()} ${d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}`;
+                                        return (
+                                            <div key={mail.id} className="m-card">
+                                                <div className="m-to">To {mail.recipient_email}</div>
+                                                <div className="m-subject">{mail.subject}</div>
+                                                <div className="m-date">{formattedDate}</div>
+                                            </div>
+                                        );
+                                    })}
+                                    {mails.length === 0 && <div style={{ color: '#686868', padding: '10px' }}>No emails sent yet.</div>}
                                 </div>
                             </div>
                             

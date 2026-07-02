@@ -117,7 +117,9 @@ function EmailPageContent() {
                 to: extractEmail(toEmail),
                 cc: extractEmail(ccEmail),
                 subject: subject,
-                html: finalHtml
+                html: finalHtml,
+                attachReceiptPdf: isReceipt,
+                receiptData: mailData
             };
 
             const res = await fetch("/api/mail/send", {
@@ -128,6 +130,22 @@ function EmailPageContent() {
             const result = await res.json();
             
             if (result.success) {
+                // Log the email in the database
+                try {
+                    await fetch("/api/mail/log", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({
+                            invoice_id: id,
+                            recipient_email: extractEmail(toEmail),
+                            subject: subject,
+                            email_type: isReceipt ? 'receipt' : 'invoice'
+                        })
+                    });
+                } catch (logErr) {
+                    console.error("Failed to log email:", logErr);
+                }
+
                 showToast("Email sent successfully!", "success");
                 setTimeout(() => router.back(), 1500);
             } else {

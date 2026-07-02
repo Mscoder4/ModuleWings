@@ -5,11 +5,24 @@ import { jwtVerify } from "jose";
 export async function POST(req) {
     try {
         const body = await req.json();
-        const { 
+        let { 
             user_id, order_id, invoice_code, invoice_sequence, order_code, 
             invoice_date, due_date, bill_to_name, subject, subtotal, status, remark, 
             advance_received, discount, total_amount, invoice_items 
         } = body;
+        
+        // Map "sent" to "unpaid" to match the database ENUM
+        if (status === "sent") status = "unpaid";
+        
+        // Ensure advance_received never exceeds total_amount in the backend
+        if (parseFloat(advance_received) > parseFloat(total_amount)) {
+            advance_received = total_amount;
+        }
+        
+        // If advance covers total, force status to paid
+        if (parseFloat(advance_received) >= parseFloat(total_amount) && parseFloat(total_amount) > 0) {
+            status = "paid";
+        }
         
         // 1. Get the admin ID from the authentication token securely
         let token = req.headers.get("Authorization")?.split(" ")[1];

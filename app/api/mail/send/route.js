@@ -1,9 +1,11 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { generateReceiptPdfHtml } from "@/lib/pdfTemplate";
+import { generatePdfBuffer } from "@/lib/pdfGenerator";
 
 export async function POST(req) {
     try {
-        const { to, cc, subject, html } = await req.json();
+        const { to, cc, subject, html, attachReceiptPdf, receiptData } = await req.json();
 
         if (!to || !subject || !html) {
             return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
@@ -28,6 +30,25 @@ export async function POST(req) {
             subject: subject,
             html: html
         };
+
+        if (attachReceiptPdf && receiptData) {
+            try {
+                const receiptHtml = generateReceiptPdfHtml(receiptData);
+                const pdfBuffer = await generatePdfBuffer(receiptHtml);
+                
+                mailOptions.attachments = [
+                    {
+                        filename: `Receipt-${receiptData.invoiceNo || 'Payment'}.pdf`,
+                        content: pdfBuffer,
+                        contentType: 'application/pdf'
+                    }
+                ];
+            } catch (pdfErr) {
+                console.error("Error generating or attaching PDF:", pdfErr);
+                // Optionally proceed without attachment or throw error
+                // We'll proceed without attachment for now to ensure email is sent
+            }
+        }
 
         // Send email
         const info = await transporter.sendMail(mailOptions);

@@ -4,7 +4,20 @@ import { NextResponse } from "next/server";
 export async function POST(req) {
     try{
         const body = await req.json();
-        const {invoice_id, user_id,order_id,invoice_code,invoice_sequence,order_code,invoice_date,due_date,bill_to_name,subject,subtotal,status,remark,advance_received,discount,total_amount,invoice_items} = body;
+        let {invoice_id, user_id,order_id,invoice_code,invoice_sequence,order_code,invoice_date,due_date,bill_to_name,subject,subtotal,status,remark,advance_received,discount,total_amount,invoice_items} = body;
+        
+        // Map "sent" to "unpaid" to match the database ENUM
+        if (status === "sent") status = "unpaid";
+        
+        // Ensure advance_received never exceeds total_amount in the backend
+        if (parseFloat(advance_received) > parseFloat(total_amount)) {
+            advance_received = total_amount;
+        }
+        
+        // If advance covers total, force status to paid
+        if (parseFloat(advance_received) >= parseFloat(total_amount) && parseFloat(total_amount) > 0) {
+            status = "paid";
+        }
 
         if (!invoice_id) {
             return NextResponse.json({error: "Invoice ID is missing"}, {status: 400});
