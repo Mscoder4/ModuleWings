@@ -16,7 +16,7 @@ export async function POST(req) {
         
         // Ensure advance_received never exceeds total_amount in the backend
         if (parseFloat(advance_received) > parseFloat(total_amount)) {
-            advance_received = total_amount;
+            return NextResponse.json({error: "Advance received cannot exceed the total invoice amount."}, {status: 400});
         }
         
         // If advance covers total, force status to paid
@@ -42,8 +42,8 @@ export async function POST(req) {
             `INSERT INTO invoices 
             (user_id, order_id, created_by_admin_id, invoice_code, invoice_sequence, order_code, 
              invoice_date, due_date, bill_to_name, subject, subtotal, status, remark, 
-             advance_received, discount, total_amount, tax_amount) 
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)`,
+             advance_received, Amount_recieved, discount, total_amount, tax_amount) 
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, '0', ?, ?, 0)`,
             [
                 user_id, order_id, created_by_admin_id, invoice_code, invoice_sequence, order_code, 
                 invoice_date, due_date, bill_to_name, subject, subtotal, status, remark, 

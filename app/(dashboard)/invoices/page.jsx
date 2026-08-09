@@ -53,7 +53,8 @@ function InvoicesContent() {
         data.forEach((inv) => {
             const amount = parseFloat(inv.total_amount) || 0;
             const advance = parseFloat(inv.advance_received) || 0;
-            const balance = Math.max(0, amount - advance);
+            const amountReceived = parseFloat(inv.Amount_recieved) || 0;
+            const balance = Math.max(0, amount - advance - amountReceived);
             const status = inv.status || "draft";
             
             const dueDate = new Date(inv.due_date);

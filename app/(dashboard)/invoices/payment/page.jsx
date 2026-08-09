@@ -107,7 +107,7 @@ export default function RecordPaymentPage() {
                         setPaymentDate(inv.due_date ? inv.due_date.split('T')[0] : today);
                         setPaymentReceivedOn(today);
                         
-                        const rem = (parseFloat(inv.total_amount) || 0) - (parseFloat(inv.advance_received) || 0);
+                        const rem = (parseFloat(inv.total_amount) || 0) - (parseFloat(inv.advance_received) || 0) - (parseFloat(inv.Amount_recieved) || 0);
                         setAmountReceived(rem > 0 ? rem : 0);
                     }
                 }
@@ -161,7 +161,10 @@ export default function RecordPaymentPage() {
 
         const subtotal = invoiceData.subtotal || 0;
         const total = invoiceData.total_amount || 0;
-        const advVal = invoiceData.advance_received || 0;
+        const advVal = parseFloat(invoiceData.advance_received) || 0;
+        const amountReceived = parseFloat(invoiceData.Amount_recieved) || 0;
+        const totalPaid = advVal + amountReceived;
+        const finalBalance = total - totalPaid > 0 ? total - totalPaid : 0;
         const discountVal = invoiceData.discount || 0;
 
         const reps = {
@@ -171,12 +174,12 @@ export default function RecordPaymentPage() {
             '{{SUBJECT}}': invoiceData.subject || '',
             '{{ITEMS_BODY}}': itemsHtml,
             '{{SUBTOTAL}}': formatMoney(subtotal),
-            '{{TOTAL}}': formatMoney(total),
+            '{{TOTAL}}': formatMoney(finalBalance),
             '{{DUE_DATE}}': dueDateFormatted || '',
-            '{{TOTAL_DUE}}': "₹&nbsp;" + Math.round(total).toLocaleString('en-IN'),
+            '{{TOTAL_DUE}}': "₹&nbsp;" + Math.round(finalBalance).toLocaleString('en-IN'),
             '{{LOGO_SRC}}': baseUrl + '/assets/images/6.png',
             '{{SIGN_SRC}}': baseUrl + '/assets/images/danishsig.svg',
-            '{{ADVANCE_ROW}}': advVal > 0 ? `<tr><td class="lbl">- Advance</td><td class="val">₹&nbsp;${formatMoney(advVal)}</td></tr>` : '',
+            '{{ADVANCE_ROW}}': totalPaid > 0 ? `<tr><td class="lbl">- Paid Amount</td><td class="val">₹&nbsp;${formatMoney(totalPaid)}</td></tr>` : '',
             '{{DISCOUNT_ROW}}': discountVal > 0 ? `<tr><td class="lbl">- Discount</td><td class="val">₹&nbsp;${formatMoney(discountVal)}</td></tr>` : '',
             '{{FONT_REG}}': baseUrl + '/assets/fonts/satoshi/Satoshi-Regular.otf',
             '{{FONT_MED}}': baseUrl + '/assets/fonts/satoshi/Satoshi-Medium.otf',
@@ -318,7 +321,7 @@ export default function RecordPaymentPage() {
                                 return;
                             }
                             const val = parseFloat(amountReceived) || 0;
-                            const rem = (parseFloat(invoiceData.total_amount) || 0) - (parseFloat(invoiceData.advance_received) || 0);
+                            const rem = (parseFloat(invoiceData.total_amount) || 0) - (parseFloat(invoiceData.advance_received) || 0) - (parseFloat(invoiceData.Amount_recieved) || 0);
                             
                             if (val <= 0) {
                                 showToast("Please enter a valid amount greater than 0.");
@@ -329,13 +332,15 @@ export default function RecordPaymentPage() {
                                 return;
                             }
                             
-                            const newAdvance = (parseFloat(invoiceData.advance_received) || 0) + val;
-                            const newStatus = (newAdvance >= invoiceData.total_amount) ? "paid" : "partial";
+                            const currentAmountReceived = parseFloat(invoiceData.Amount_recieved) || 0;
+                            const newAmountReceived = currentAmountReceived + val;
+                            const totalPaid = (parseFloat(invoiceData.advance_received) || 0) + newAmountReceived;
+                            const newStatus = (totalPaid >= invoiceData.total_amount) ? "paid" : "partial";
                             
                             const payload = {
                                 ...invoiceData,
                                 invoice_id: invoiceData.id,
-                                advance_received: newAdvance,
+                                Amount_recieved: newAmountReceived,
                                 status: newStatus,
                                 invoice_items: invoiceData.items
                             };
@@ -362,7 +367,7 @@ export default function RecordPaymentPage() {
                                 return;
                             }
                             const val = parseFloat(amountReceived) || 0;
-                            const rem = (parseFloat(invoiceData.total_amount) || 0) - (parseFloat(invoiceData.advance_received) || 0);
+                            const rem = (parseFloat(invoiceData.total_amount) || 0) - (parseFloat(invoiceData.advance_received) || 0) - (parseFloat(invoiceData.Amount_recieved) || 0);
                             
                             if (val <= 0) {
                                 showToast("Please enter a valid amount greater than 0.");
@@ -373,13 +378,15 @@ export default function RecordPaymentPage() {
                                 return;
                             }
                             
-                            const newAdvance = (parseFloat(invoiceData.advance_received) || 0) + val;
-                            const newStatus = (newAdvance >= invoiceData.total_amount) ? "paid" : "partial";
+                            const currentAmountReceived = parseFloat(invoiceData.Amount_recieved) || 0;
+                            const newAmountReceived = currentAmountReceived + val;
+                            const totalPaid = (parseFloat(invoiceData.advance_received) || 0) + newAmountReceived;
+                            const newStatus = (totalPaid >= invoiceData.total_amount) ? "paid" : "partial";
                             
                             const payload = {
                                 ...invoiceData,
                                 invoice_id: invoiceData.id,
-                                advance_received: newAdvance,
+                                Amount_recieved: newAmountReceived,
                                 status: newStatus,
                                 invoice_items: invoiceData.items
                             };

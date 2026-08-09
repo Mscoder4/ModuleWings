@@ -48,6 +48,9 @@ export async function GET(req) {
             const total = parseFloat(invoice.total_amount) || 0;
             const discount = parseFloat(invoice.discount) || 0;
             const advance = parseFloat(invoice.advance_received) || 0;
+            const amountReceived = parseFloat(invoice.Amount_recieved) || 0;
+            const totalPaid = advance + amountReceived;
+            const finalBalance = total - totalPaid > 0 ? total - totalPaid : 0;
 
             let itemsHtml = "";
             items.forEach((it, i) => {
@@ -68,7 +71,7 @@ export async function GET(req) {
             });
 
             const discRow = discount > 0 ? `<tr><td class="lbl">- Discount</td><td class="val">${formatCurrency(discount)}</td></tr>` : "";
-            const advRow = advance > 0 ? `<tr><td class="lbl">- Advance</td><td class="val">${formatCurrency(advance)}</td></tr>` : "";
+            const advRow = totalPaid > 0 ? `<tr><td class="lbl">- Paid Amount</td><td class="val">${formatCurrency(totalPaid)}</td></tr>` : "";
 
             tpl = tpl.replace('{{CLIENT_NAME}}', clientName);
             tpl = tpl.replace('{{INVOICE_DATE}}', formatDate(invoice.invoice_date));
@@ -78,9 +81,9 @@ export async function GET(req) {
             tpl = tpl.replace('{{DISCOUNT_ROW}}', discRow);
             tpl = tpl.replace('{{ADVANCE_ROW}}', advRow);
             tpl = tpl.replace('{{SUBTOTAL}}', formatCurrency(subtotal));
-            tpl = tpl.replace('{{TOTAL}}', formatCurrency(total));
+            tpl = tpl.replace('{{TOTAL}}', formatCurrency(finalBalance));
             tpl = tpl.replace('{{DUE_DATE}}', formatDate(invoice.due_date));
-            tpl = tpl.replace('{{TOTAL_DUE}}', `₹&nbsp;${Math.round(total).toLocaleString('en-IN')}`);
+            tpl = tpl.replace('{{TOTAL_DUE}}', `₹&nbsp;${Math.round(finalBalance).toLocaleString('en-IN')}`);
             
             const getBase64 = (filePath, mimeType) => {
                 try {

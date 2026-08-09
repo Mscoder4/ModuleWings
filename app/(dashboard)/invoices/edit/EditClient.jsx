@@ -26,7 +26,12 @@ export default function EditClient({ invoiceId, invoiceCode: initialInvoiceCode 
     const [discount, setDiscount] = useState("");
     const [remark, setRemark] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
-    const [submitMessage, setSubmitMessage] = useState("");
+    const [toast, setToast] = useState({ show: false, message: "", type: "error" });
+
+    const showToast = (message, type = "error") => {
+        setToast({ show: true, message, type });
+        setTimeout(() => setToast(prev => ({ ...prev, show: false })), 3000);
+    };
     const [isLoadingData, setIsLoadingData] = useState(true);
 
     // Preview State
@@ -209,16 +214,20 @@ export default function EditClient({ invoiceId, invoiceCode: initialInvoiceCode 
         e.preventDefault();
         
         if (!selectedCustomer) {
-            setSubmitMessage("Error: Please select a customer.");
+            showToast("Please select a customer.", "error");
+            return;
+        }
+
+        if (finalBalance < 0) {
+            showToast("Advance received cannot exceed the total invoice amount.", "error");
             return;
         }
         if (!selectedOrder) {
-            setSubmitMessage("Error: Please select an order.");
+            showToast("Please select an order.", "error");
             return;
         }
         
         setIsSubmitting(true);
-        setSubmitMessage("");
 
         // Format items
         const invoice_items = rows.map(r => ({
@@ -258,7 +267,7 @@ export default function EditClient({ invoiceId, invoiceCode: initialInvoiceCode 
             const data = await res.json();
             
             if (res.ok) {
-                setSubmitMessage("Success: " + data.message);
+                showToast(data.message, "success");
                 setTimeout(() => {
                     if (status === "sent") {
                         window.location.href = `/email?type=invoice&id=${invoiceId}`;
@@ -267,11 +276,11 @@ export default function EditClient({ invoiceId, invoiceCode: initialInvoiceCode 
                     }
                 }, 2000);
             } else {
-                setSubmitMessage("Error: " + (data.error || "Failed to create invoice"));
+                showToast(data.error || "Failed to create invoice", "error");
             }
         } catch (err) {
             console.error(err);
-            setSubmitMessage("Error: Server communication failed.");
+            showToast("Server communication failed.", "error");
         } finally {
             setIsSubmitting(false);
         }
@@ -384,17 +393,9 @@ export default function EditClient({ invoiceId, invoiceCode: initialInvoiceCode 
                         <div style={{ padding: '20px', textAlign: 'center' }}>Loading invoice data...</div>
                     ) : (
                         <>
-                    {submitMessage && (
-                        <div style={{
-                            padding: '15px', 
-                            borderRadius: '12px', 
-                            marginBottom: '20px', 
-                            fontFamily: "'Satoshi-Medium', sans-serif",
-                            backgroundColor: submitMessage.startsWith("Error") ? 'rgba(255, 0, 0, 0.1)' : 'rgba(0, 200, 0, 0.1)',
-                            color: submitMessage.startsWith("Error") ? '#ff4444' : '#00c851',
-                            border: `1px solid ${submitMessage.startsWith("Error") ? 'rgba(255, 0, 0, 0.2)' : 'rgba(0, 200, 0, 0.2)'}`
-                        }}>
-                            {submitMessage}
+                    {toast.show && (
+                        <div className={`toast-notification ${toast.type}`}>
+                            {toast.message}
                         </div>
                     )}
 

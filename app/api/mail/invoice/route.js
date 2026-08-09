@@ -46,7 +46,7 @@ export async function GET(req) {
         const mailData = {
             clientName: inv.customer_name || inv.bill_to_name || "Client Name",
             clientEmail: inv.email || "",
-            invoiceAmount: parseFloat(inv.total_amount || 0).toFixed(2),
+            invoiceAmount: Math.max(0, parseFloat(inv.total_amount || 0) - parseFloat(inv.advance_received || 0) - parseFloat(inv.Amount_recieved || 0)).toFixed(2),
             invoiceNo: inv.invoice_code || inv.id,
             invoiceDate: formatDate(inv.invoice_date),
             dueDate: formatDate(inv.due_date),

@@ -61,8 +61,11 @@ export default function PreviewClient({ invoiceId }) {
                     `;
                 });
 
+                const amountReceived = parseFloat(invoice.Amount_recieved) || 0;
+                const totalPaid = advance + amountReceived;
+                const finalBalance = total - totalPaid > 0 ? total - totalPaid : 0;
                 const discRow = discount > 0 ? `<tr><td class="lbl">- Discount</td><td class="val">${formatCurrency(discount)}</td></tr>` : "";
-                const advRow = advance > 0 ? `<tr><td class="lbl">- Advance</td><td class="val">${formatCurrency(advance)}</td></tr>` : "";
+                const advRow = totalPaid > 0 ? `<tr><td class="lbl">- Paid Amount</td><td class="val">${formatCurrency(totalPaid)}</td></tr>` : "";
 
                 // Fix DPI discrepancies in browser preview by forcing pixel dimensions instead of mm
                 tpl = tpl.replace('width: 210mm;', 'width: 794px;');
@@ -77,9 +80,9 @@ export default function PreviewClient({ invoiceId }) {
                 tpl = tpl.replace('{{DISCOUNT_ROW}}', discRow);
                 tpl = tpl.replace('{{ADVANCE_ROW}}', advRow);
                 tpl = tpl.replace('{{SUBTOTAL}}', formatCurrency(subtotal));
-                tpl = tpl.replace('{{TOTAL}}', formatCurrency(total));
+                tpl = tpl.replace('{{TOTAL}}', formatCurrency(finalBalance));
                 tpl = tpl.replace('{{DUE_DATE}}', formatDate(invoice.due_date));
-                tpl = tpl.replace('{{TOTAL_DUE}}', `₹&nbsp;${Math.round(total).toLocaleString('en-IN')}`);
+                tpl = tpl.replace('{{TOTAL_DUE}}', `₹&nbsp;${Math.round(finalBalance).toLocaleString('en-IN')}`);
                 
                 // Replace image and font placeholders with static asset paths (instead of base64 used in PHP for DOMPDF)
                 tpl = tpl.replace('{{LOGO_SRC}}', '/assets/images/6.png');
