@@ -1,4 +1,4 @@
-import { query } from "@/lib/db";
+import prisma from "@/lib/db";
 import { NextResponse } from "next/server";
 import { generateToken } from "@/lib/auth";
 
@@ -6,16 +6,13 @@ export async function POST(req) {
   try {
     const { email, password } = await req.json();
 
-    const users = await query(
-      "SELECT * FROM admins WHERE email = ?",
-      [email]
-    );
+    const user = await prisma.admin.findUnique({
+      where: { email: email }
+    });
 
-    if (users.length === 0) {
+    if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
-
-    const user = users[0];
 
     if (user.password !== password) {
       return NextResponse.json({ error: "Invalid password" }, { status: 401 });

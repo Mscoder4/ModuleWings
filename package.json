@@ -9,13 +9,15 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@prisma/adapter-pg": "^7.9.1",
+    "@prisma/client": "^7.9.1",
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.38.0",
     "jose": "^6.2.3",
     "jsonwebtoken": "^9.0.3",
-    "mysql2": "^3.22.4",
     "next": "16.2.7",
     "nodemailer": "^9.0.1",
+    "pg": "^8.23.0",
     "puppeteer-core": "^25.2.1",
     "react": "19.2.4",
     "react-dom": "19.2.4"
@@ -24,6 +26,7 @@
     "@tailwindcss/postcss": "^4",
     "eslint": "^9",
     "eslint-config-next": "16.2.7",
+    "prisma": "^7.9.1",
     "tailwindcss": "^4"
   }
 }

@@ -1,10 +1,11 @@
-import {query} from "@/lib/db";
+import prisma from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function GET(req) {
-    // await authenticate(req);
     try {
-        const invoices = await query("SELECT id,invoice_date,due_date,invoice_code,order_code,bill_to_name,status,total_amount,advance_received FROM invoices");
+        const invoices = await prisma.invoice.findMany({
+            select: { id: true, invoice_date: true, due_date: true, invoice_code: true, order_code: true, bill_to_name: true, status: true, total_amount: true, advance_received: true }
+        });
         return NextResponse.json(invoices);
     } catch (err) {
         console.error(err);

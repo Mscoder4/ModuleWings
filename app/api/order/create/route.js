@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { query } from "@/lib/db";
+import prisma from "@/lib/db";
 
 function getInitials(name) {
     if (!name) return 'XX';
@@ -20,37 +20,48 @@ export async function POST(req) {
         }
 
         // Fetch max service_number for this user safely
-        const maxRows = await query('SELECT MAX(service_number) as max_num FROM orders WHERE user_id = ?', [user_id]);
+        const maxOrder = await prisma.order.aggregate({
+            _max: { service_number: true },
+            where: { user_id: parseInt(user_id, 10) }
+        });
+        
         let nextServiceNumber = 1;
-        if (maxRows && maxRows.length > 0 && maxRows[0].max_num !== null) {
-            nextServiceNumber = parseInt(maxRows[0].max_num, 10) + 1;
+        if (maxOrder._max.service_number !== null) {
+            nextServiceNumber = maxOrder._max.service_number + 1;
         }
 
         // Fetch user details to generate initials
-        const userRows = await query('SELECT display_name FROM users WHERE id = ?', [user_id]);
-        if (!userRows || userRows.length === 0) {
+        const user = await prisma.user.findUnique({
+            where: { id: parseInt(user_id, 10) },
+            select: { display_name: true }
+        });
+
+        if (!user) {
             return NextResponse.json({ error: "User not found" }, { status: 404 });
         }
         
-        const displayName = userRows[0].display_name;
+        const displayName = user.display_name;
         const initials = getInitials(displayName);
         
         // Generate order code (e.g. MSV001)
         const paddedNum = String(nextServiceNumber).padStart(3, '0');
         const orderCode = `${initials}${order_type}${paddedNum}`;
 
-        const insertSql = `
-            INSERT INTO orders (user_id, order_code, order_type, service_number, notes, status)
-            VALUES (?, ?, ?, ?, ?, ?)
-        `;
-        const insertParams = [user_id, orderCode, order_type, nextServiceNumber, notes || null, status || 'pending'];
-        
-        const result = await query(insertSql, insertParams);
+        const newOrder = await prisma.order.create({
+            data: {
+                user_id: parseInt(user_id, 10),
+                order_code: orderCode,
+                order_type: order_type,
+                service_number: nextServiceNumber,
+                notes: notes || null,
+                status: status || 'pending'
+            }
+        });
 
         return NextResponse.json({ 
             success: true, 
             message: "Order created successfully",
-            order_id: result.insertId,
+            order_id: newOrder.id,
             order_code: orderCode
         });
 

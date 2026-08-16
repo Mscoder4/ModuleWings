@@ -1,4 +1,4 @@
-import { query } from "@/lib/db";
+import prisma from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function POST(req) {
@@ -17,14 +17,25 @@ export async function POST(req) {
 
         // Fetch user_id from invoice if missing
         if (!user_id && invoice_id) {
-            const invResult = await query("SELECT user_id FROM invoices WHERE id = ?", [invoice_id]);
-            if (invResult.length > 0) {
-                user_id = invResult[0].user_id;
+            const invoice = await prisma.invoice.findUnique({
+                where: { id: parseInt(invoice_id, 10) },
+                select: { user_id: true }
+            });
+            if (invoice) {
+                user_id = invoice.user_id;
             }
         }
 
-        const sql = `INSERT INTO email_logs (user_id, invoice_id, recipient_email, email_uidentifier, subject, email_type) VALUES (?, ?, ?, ?, ?, ?)`;
-        await query(sql, [user_id || null, invoice_id || null, recipient_email, email_uidentifier, subject, email_type]);
+        const newLog = await prisma.emailLog.create({
+            data: {
+                user_id: user_id ? parseInt(user_id, 10) : null,
+                invoice_id: invoice_id ? parseInt(invoice_id, 10) : null,
+                recipient_email,
+                email_uidentifier,
+                subject,
+                email_type
+            }
+        });
 
         return NextResponse.json({ success: true, message: "Email log created", email_uidentifier }, { status: 201 });
     } catch (error) {
@@ -42,8 +53,10 @@ export async function GET(req) {
             return NextResponse.json({ error: "Missing user_id parameter" }, { status: 400 });
         }
 
-        const sql = `SELECT * FROM email_logs WHERE user_id = ? ORDER BY sent_at DESC`;
-        const logs = await query(sql, [user_id]);
+        const logs = await prisma.emailLog.findMany({
+            where: { user_id: parseInt(user_id, 10) },
+            orderBy: { sent_at: 'desc' }
+        });
 
         return NextResponse.json({ success: true, logs }, { status: 200 });
     } catch (error) {

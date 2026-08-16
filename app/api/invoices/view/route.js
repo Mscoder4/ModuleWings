@@ -9,23 +9,28 @@ export async function GET(req) {
         const url = new URL(req.url);
         const id = url.searchParams.get("id");
         const downloadPdf = url.searchParams.get("downloadPdf") === "true";
-        const invoices = await query(
-            `SELECT * FROM invoices WHERE id = ?`, 
-            [id]
-        );
-
-        if (invoices.length > 0) {
-            const user = await query(
-                `SELECT display_name AS customer_name, email, phone FROM users WHERE id = ?`,
-                [invoices[0].user_id]
-            );
-            if (user.length > 0) {
-                invoices[0].customer_name = user[0].customer_name;
-                invoices[0].email = user[0].email;
-                invoices[0].phone = user[0].phone;
+        const invoiceData = await prisma.invoice.findUnique({
+            where: { id: parseInt(id, 10) },
+            include: {
+                user: {
+                    select: { display_name: true, email: true, phone: true }
+                },
+                items: true
             }
+        });
+
+        let invoices = [];
+        let items = [];
+
+        if (invoiceData) {
+            invoices = [{
+                ...invoiceData,
+                customer_name: invoiceData.user?.display_name,
+                email: invoiceData.user?.email,
+                phone: invoiceData.user?.phone
+            }];
+            items = invoiceData.items;
         }
-        const items = await query("SELECT * FROM invoice_items WHERE invoice_id = ?", [id]);
         
         if (downloadPdf && invoices.length > 0) {
             const invoice = invoices[0];
