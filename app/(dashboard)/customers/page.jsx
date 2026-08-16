@@ -1,10 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import CustomerDetails from "./CustomerDetails";
 
-export default function CustomersPage() {
+function CustomersPageContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     const activeId = parseInt(searchParams.get("id")) || 0;
@@ -149,5 +149,13 @@ export default function CustomersPage() {
                 </div>
             </div>
         </>
+    );
+}
+
+export default function CustomersPage() {
+    return (
+        <Suspense fallback={<div style={{ padding: '20px' }}>Loading customers...</div>}>
+            <CustomersPageContent />
+        </Suspense>
     );
 }

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import puppeteer from 'puppeteer';
+import puppeteer from 'puppeteer-core';
+import { getChromeExecutablePath } from '@/lib/pdfGenerator';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -9,8 +10,10 @@ export async function GET(req) {
         const url = new URL(req.url);
         const id = url.searchParams.get('id') || 'preview';
         
-        // Launch Puppeteer. In a local environment, this will use the bundled Chromium.
+        // Launch Puppeteer using OS-aware path logic
         const browser = await puppeteer.launch({
+            executablePath: getChromeExecutablePath(),
+            headless: 'new',
             args: ['--no-sandbox', '--disable-setuid-sandbox'],
         });
         

@@ -1,4 +1,16 @@
+"use client";
+
+import { usePathname, useRouter } from 'next/navigation';
+
 export default function Tools() {
+    const pathname = usePathname() || '';
+    const router = useRouter();
+    
+    // Map the 'New' button based on current section
+    let newRoute = '/invoices/create'; // Default to invoice creation as requested
+    if (pathname.startsWith('/orders')) newRoute = '/orders/create';
+    if (pathname.startsWith('/customers')) newRoute = '/customers/add';
+
     return (
         <div className="tools-container">
             <div className="search-bar">
@@ -8,7 +20,7 @@ export default function Tools() {
                 </button>
             </div>
 
-            <button className="new-btn">
+            <button className="new-btn" onClick={() => router.push(newRoute)}>
                 <span>New</span>
             </button>
 

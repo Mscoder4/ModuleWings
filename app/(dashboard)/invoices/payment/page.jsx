@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
-export default function RecordPaymentPage() {
+function RecordPaymentPageContent() {
     const router = useRouter();
     const searchParams = useSearchParams();
     // Default to 1 if no invoice ID provided, for demo purposes
@@ -438,5 +438,13 @@ export default function RecordPaymentPage() {
                 </div>
             )}
         </>
+    );
+}
+
+export default function RecordPaymentPage() {
+    return (
+        <Suspense fallback={<div style={{ padding: '20px' }}>Loading payment...</div>}>
+            <RecordPaymentPageContent />
+        </Suspense>
     );
 }
