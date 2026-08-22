@@ -27,8 +27,7 @@ export default function Login() {
         body: JSON.stringify(payload),
       });
       const data = await res.json();
-      if (!res.ok) {e
-        
+      if (!res.ok) {
         setErrorMessage(data.error || "Login failed");
         return;
       }
