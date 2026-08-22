@@ -1,6 +1,11 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     serverExternalPackages: ['puppeteer', 'puppeteer-core', '@sparticuz/chromium'],
+    experimental: {
+        outputFileTracingIncludes: {
+            '/api/**/*': ['./node_modules/@sparticuz/chromium/bin/**/*'],
+        },
+    },
     async redirects() {
         return [
             {
