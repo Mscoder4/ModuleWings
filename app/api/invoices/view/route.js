@@ -45,7 +45,7 @@ export async function GET(req) {
             };
 
             const formatCurrency = (amount) => {
-                return `<span style="font-family: Arial, sans-serif;">&#8377;</span>&nbsp;${parseFloat(amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                return `Rs.&nbsp;${parseFloat(amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             };
 
             const clientName = (invoice.bill_to_name || "").trim() || "Client Name";
@@ -88,7 +88,7 @@ export async function GET(req) {
             tpl = tpl.replace('{{SUBTOTAL}}', formatCurrency(subtotal));
             tpl = tpl.replace('{{TOTAL}}', formatCurrency(finalBalance));
             tpl = tpl.replace('{{DUE_DATE}}', formatDate(invoice.due_date));
-            tpl = tpl.replace('{{TOTAL_DUE}}', `<span style="font-family: Arial, sans-serif;">&#8377;</span>&nbsp;${Math.round(finalBalance).toLocaleString('en-IN')}`);
+            tpl = tpl.replace('{{TOTAL_DUE}}', `Rs.&nbsp;${Math.round(finalBalance).toLocaleString('en-IN')}`);
             
             const getBase64 = (filePath, mimeType) => {
                 try {
