@@ -9,16 +9,16 @@
 //     try {
 //         const url = new URL(req.url);
 //         const id = url.searchParams.get('id') || 'preview';
-        
+
 //         // Launch Puppeteer using OS-aware path logic
 //         const browser = await puppeteer.launch({
 //             executablePath: getChromeExecutablePath(),
 //             headless: 'new',
 //             args: ['--no-sandbox', '--disable-setuid-sandbox'],
 //         });
-        
+
 //         const page = await browser.newPage();
-        
+
 //         // Inject auth token so the headless browser can bypass the login screen
 //         const tokenCookie = req.cookies.get('token');
 //         if (tokenCookie) {
@@ -29,25 +29,25 @@
 //                 path: '/',
 //             });
 //         }
-        
+
 //         // Set standard A4 viewport size
 //         await page.setViewport({ width: 794, height: 1123, deviceScaleFactor: 2 });
-        
+
 //         // Wait until network is idle to ensure web fonts (Satoshi) are fully loaded
 //         // Using localhost:3000 because this is a local Next.js dev server endpoint
 //         await page.goto(`http://localhost:3000/test-receipt?id=${id}`, {
 //             waitUntil: 'networkidle0'
 //         });
-        
+
 //         // Generate PDF
 //         const pdfBuffer = await page.pdf({
 //             format: 'A4',
 //             printBackground: true,
 //             margin: { top: '0px', right: '0px', bottom: '0px', left: '0px' }
 //         });
-        
+
 //         await browser.close();
-        
+
 //         return new NextResponse(pdfBuffer, {
 //             status: 200,
 //             headers: {
@@ -85,8 +85,8 @@ export async function GET(req) {
         const response = await fetch(receiptUrl.toString(), {
             headers: tokenCookie
                 ? {
-                      Cookie: `token=${tokenCookie.value}`,
-                  }
+                    Cookie: `token=${tokenCookie.value}`,
+                }
                 : {},
             cache: "no-store",
         });
