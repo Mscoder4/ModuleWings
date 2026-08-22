@@ -1,4 +1,4 @@
-import { query } from "@/lib/db";
+import prisma from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function GET(req, { params }) {
@@ -10,20 +10,20 @@ export async function GET(req, { params }) {
         }
 
         // Fetch user data
-        const users = await query(
-            "SELECT id, display_name, email, phone, company_name FROM users WHERE id = ?",
-            [id]
-        );
+        const user = await prisma.user.findUnique({
+            where: { id: parseInt(id, 10) },
+            select: { id: true, display_name: true, email: true, phone: true, company_name: true }
+        });
 
-        if (!users || users.length === 0) {
+        if (!user) {
             return NextResponse.json({ error: "Customer not found" }, { status: 404 });
         }
 
         // Fetch invoices for this user
-        const invoices = await query(
-            "SELECT invoice_date, total_amount, status FROM invoices WHERE user_id = ?",
-            [id]
-        );
+        const invoices = await prisma.invoice.findMany({
+            where: { user_id: parseInt(id, 10) },
+            select: { invoice_date: true, total_amount: true, status: true }
+        });
 
         // Simple aggregation for the last 6 months (including current month)
         const months = [];
@@ -60,7 +60,7 @@ export async function GET(req, { params }) {
         });
 
         return NextResponse.json({
-            customer: users[0],
+            customer: user,
             stats: months
         });
         

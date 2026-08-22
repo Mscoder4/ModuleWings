@@ -1,20 +1,18 @@
-import { query } from "@/lib/db";
+import prisma from "@/lib/db";
 import { NextResponse } from "next/server";
 
 export async function GET() {
     try {
-        const users = await query(`
-            SELECT id, display_name, company_name, email, phone 
-            FROM users 
-            WHERE is_active = 1 
-            ORDER BY display_name ASC
-        `);
+        const users = await prisma.user.findMany({
+            where: { is_active: true },
+            select: { id: true, display_name: true, company_name: true, email: true, phone: true },
+            orderBy: { display_name: 'asc' }
+        });
 
-        const invoices = await query(`
-            SELECT user_id, total_amount, advance_received, status 
-            FROM invoices 
-            WHERE status IN ('unpaid', 'overdue')
-        `);
+        const invoices = await prisma.invoice.findMany({
+            where: { status: { in: ['unpaid', 'overdue'] } },
+            select: { user_id: true, total_amount: true, advance_received: true, status: true }
+        });
 
         // Group invoices by user_id
         const receivablesMap = {};

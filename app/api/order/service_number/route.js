@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { query } from "@/lib/db";
+import prisma from "@/lib/db";
 
 export async function GET(req) {
     try {
@@ -10,14 +10,18 @@ export async function GET(req) {
             return NextResponse.json({ error: "user_id is required" }, { status: 400 });
         }
 
-        let sql = 'SELECT MAX(service_number) as max_num FROM orders WHERE user_id = ?';
-        let params = [userId];
-
-        const rows = await query(sql, params);
+        const maxOrder = await prisma.order.aggregate({
+            _max: {
+                service_number: true,
+            },
+            where: {
+                user_id: parseInt(userId, 10),
+            },
+        });
         
         let nextServiceNumber = 1;
-        if (rows && rows.length > 0 && rows[0].max_num !== null) {
-            nextServiceNumber = parseInt(rows[0].max_num, 10) + 1;
+        if (maxOrder._max.service_number !== null) {
+            nextServiceNumber = maxOrder._max.service_number + 1;
         }
 
         return NextResponse.json({ service_number: nextServiceNumber });

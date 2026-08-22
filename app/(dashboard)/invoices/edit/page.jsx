@@ -1,4 +1,4 @@
-import { query } from "@/lib/db";
+import prisma from "@/lib/db";
 import EditClient from "./EditClient";
 
 export default async function InvoiceEditPage({ searchParams }) {
@@ -9,11 +9,14 @@ export default async function InvoiceEditPage({ searchParams }) {
         return <div style={{ padding: '124px 24px' }}>No invoice code provided. Please provide a valid code in the URL (e.g. ?code=DH0001).</div>;
     }
 
-    const rows = await query("SELECT id FROM invoices WHERE invoice_code = ?", [code]);
+    const invoice = await prisma.invoice.findUnique({
+        where: { invoice_code: code },
+        select: { id: true }
+    });
     
-    if (!rows || rows.length === 0) {
+    if (!invoice) {
         return <div style={{ padding: '124px 24px' }}>Invoice not found for code: {code}</div>;
     }
 
-    return <EditClient invoiceId={rows[0].id} invoiceCode={code} />;
+    return <EditClient invoiceId={invoice.id} invoiceCode={code} />;
 }

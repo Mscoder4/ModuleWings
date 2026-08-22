@@ -1,4 +1,4 @@
-import { query } from "@/lib/db";
+import prisma from "@/lib/db";
 import { NextResponse } from "next/server";
 import fs from "fs";
 import path from "path";
@@ -9,23 +9,28 @@ export async function GET(req) {
         const url = new URL(req.url);
         const id = url.searchParams.get("id");
         const downloadPdf = url.searchParams.get("downloadPdf") === "true";
-        const invoices = await query(
-            `SELECT * FROM invoices WHERE id = ?`, 
-            [id]
-        );
-
-        if (invoices.length > 0) {
-            const user = await query(
-                `SELECT display_name AS customer_name, email, phone FROM users WHERE id = ?`,
-                [invoices[0].user_id]
-            );
-            if (user.length > 0) {
-                invoices[0].customer_name = user[0].customer_name;
-                invoices[0].email = user[0].email;
-                invoices[0].phone = user[0].phone;
+        const invoiceData = await prisma.invoice.findUnique({
+            where: { id: parseInt(id, 10) },
+            include: {
+                user: {
+                    select: { display_name: true, email: true, phone: true }
+                },
+                items: true
             }
+        });
+
+        let invoices = [];
+        let items = [];
+
+        if (invoiceData) {
+            invoices = [{
+                ...invoiceData,
+                customer_name: invoiceData.user?.display_name,
+                email: invoiceData.user?.email,
+                phone: invoiceData.user?.phone
+            }];
+            items = invoiceData.items;
         }
-        const items = await query("SELECT * FROM invoice_items WHERE invoice_id = ?", [id]);
         
         if (downloadPdf && invoices.length > 0) {
             const invoice = invoices[0];
@@ -40,7 +45,7 @@ export async function GET(req) {
             };
 
             const formatCurrency = (amount) => {
-                return `₹&nbsp;${parseFloat(amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                return `<span style="font-family: Arial, sans-serif;">&#8377;</span>&nbsp;${parseFloat(amount).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
             };
 
             const clientName = (invoice.bill_to_name || "").trim() || "Client Name";
@@ -83,7 +88,7 @@ export async function GET(req) {
             tpl = tpl.replace('{{SUBTOTAL}}', formatCurrency(subtotal));
             tpl = tpl.replace('{{TOTAL}}', formatCurrency(finalBalance));
             tpl = tpl.replace('{{DUE_DATE}}', formatDate(invoice.due_date));
-            tpl = tpl.replace('{{TOTAL_DUE}}', `₹&nbsp;${Math.round(finalBalance).toLocaleString('en-IN')}`);
+            tpl = tpl.replace('{{TOTAL_DUE}}', `<span style="font-family: Arial, sans-serif;">&#8377;</span>&nbsp;${Math.round(finalBalance).toLocaleString('en-IN')}`);
             
             const getBase64 = (filePath, mimeType) => {
                 try {

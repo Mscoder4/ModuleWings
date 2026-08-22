@@ -11,7 +11,6 @@ export async function POST(req) {
             return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
         }
 
-        // Configure Nodemailer transporter using credentials from .env.local
         const transporter = nodemailer.createTransport({
             host: "smtp.gmail.com",
             port: 465,
@@ -35,7 +34,7 @@ export async function POST(req) {
             try {
                 const receiptHtml = generateReceiptPdfHtml(receiptData);
                 const pdfBuffer = await generatePdfBuffer(receiptHtml);
-                
+
                 mailOptions.attachments = [
                     {
                         filename: `Receipt-${receiptData.invoiceNo || 'Payment'}.pdf`,
@@ -45,8 +44,6 @@ export async function POST(req) {
                 ];
             } catch (pdfErr) {
                 console.error("Error generating or attaching PDF:", pdfErr);
-                // Optionally proceed without attachment or throw error
-                // We'll proceed without attachment for now to ensure email is sent
             }
         }
 
